@@ -47,6 +47,18 @@ http.createServer(async(req,res)=>{
  if(req.method==='GET'&&req.url==='/health')return send(200,{ok:true,leadEnabled:ready()});
  if(!origins.has(origin))return send(403,{error:'Origin not allowed'});
  if(req.method==='OPTIONS'){res.setHeader('Access-Control-Allow-Methods','POST, OPTIONS');res.setHeader('Access-Control-Allow-Headers','Content-Type');return send(204,{})}
+ if(req.method==='POST'&&req.url==='/analytics'){
+ if(!String(req.headers['content-type']).startsWith('application/json'))return send(415,{error:'JSON required'});
+ let raw='';
+ try{
+ for await(const chunk of req){raw+=chunk;if(raw.length>256)return send(413,{error:'Request too large'});}
+ const data=JSON.parse(raw);
+ if(!data||Object.keys(data).length!==1||!['page_view','checkout_click'].includes(data.event))return send(400,{error:'Invalid event'});
+ if(limited('analytics:'+String(req.socket.remoteAddress||'unknown'),240,60000))return send(429,{error:'Try again later'});
+ console.log('HEARTY_METRIC '+data.event);
+ return send(200,{ok:true});
+ }catch{return send(400,{error:'Invalid event'});}
+ }
  if(req.method!=='POST'||req.url!=='/subscribe')return send(404,{error:'Not found'});
  if(!ready())return send(503,{error:'Not yet available'});
  if(!String(req.headers['content-type']).startsWith('application/json'))return send(415,{error:'JSON required'});
@@ -63,6 +75,8 @@ http.createServer(async(req,res)=>{
  if(data.marketing)listIds.push(Number(env.BREVO_MARKETING_LIST_ID));
  await brevo('/contacts','POST',{email,listIds,updateEnabled:true,...(data.marketing?{attributes:{OPT_IN:true}}:{})});
  await brevo('/smtp/email','POST',{sender:{email:'jean@hearty.health',name:'HEARTY'},to:[{email}],templateId:6});
+ console.log('HEARTY_METRIC free_book_success');
+ if(data.marketing)console.log('HEARTY_METRIC marketing_opt_in');
  return send(200,{downloadUrl:env.FREE_BOOK_URL});
  }finally{pending.delete(email)}
  }catch(e){console.error('Lead registration failed:',e instanceof SyntaxError?'Invalid JSON':String(e.message).replace(/[^a-zA-Z0-9 :]/g,''));return send(e instanceof SyntaxError?400:502,{error:'Unable to complete request'})}
