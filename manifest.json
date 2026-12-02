@@ -1,10 +1,10 @@
 {
-  "name": "Hearty \u2014 Your GLP-1 Companion",
+  "name": "Hearty — Your GLP-1 Companion",
   "short_name": "Hearty",
   "description": "A GLP-1 companion app for meals, support mode, movement, progress and daily rhythm.",
   "start_url": "/home.html",
-  "scope": "/",
-  "display": "standalone",
+  "scope": "/home.html",
+  "display": "browser",
   "background_color": "#eef4fb",
   "theme_color": "#1550b3",
   "orientation": "portrait",
