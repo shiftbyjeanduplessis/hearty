@@ -5,15 +5,30 @@ const ready=()=>Boolean(env.BREVO_API_KEY && Number(env.BREVO_DOWNLOAD_LIST_ID)>
 const limits=new Map(), pending=new Set();
 function limited(key,max,ms){const now=Date.now();if(limits.size>10000)for(const [k,v] of limits)if(v.until<now)limits.delete(k);if(limits.size>10000&&!limits.has(key))return true;let v=limits.get(key);if(!v||v.until<now){v={count:0,until:now+ms};limits.set(key,v)}return ++v.count>max}
 async function brevo(path,method,body){const r=await fetch('https://api.brevo.com/v3'+path,{method,headers:{'api-key':env.BREVO_API_KEY,'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(12000)});if(!r.ok)throw new Error('Brevo HTTP '+r.status);return r.status===204?null:r.json()}
-// Read-only sandbox authentication probe; never logs keys or product data.
+// Sandbox-only setup. Reuse existing named product; never call production.
 async function checkCreemTest(){
  if(!env.CREEM_TEST_API_KEY){console.log('Creem test API: key missing');return;}
+ const request=async(path,body)=>{
+ const response=await fetch('https://test-api.creem.io/v1'+path,{method:body?'POST':'GET',headers:{'x-api-key':env.CREEM_TEST_API_KEY,'Content-Type':'application/json'},...(body?{body:JSON.stringify(body)}:{}),signal:AbortSignal.timeout(15000)});
+ if(!response.ok)throw Error('HTTP '+response.status+' '+path.split('?')[0]);
+ return response.json();
+ };
  try{
- const response=await fetch('https://test-api.creem.io/v1/products/search?page_number=1&page_size=10',{headers:{'x-api-key':env.CREEM_TEST_API_KEY},signal:AbortSignal.timeout(15000)});
- if(!response.ok){console.log('Creem test API: HTTP '+response.status);return;}
- const data=await response.json();
- console.log('Creem test API: authenticated; sandbox product count='+ (Number.isInteger(data.pagination?.total_records)?data.pagination.total_records:(Array.isArray(data.items)?data.items.length:'unknown')));
- }catch{console.log('Creem test API: network or response error');}
+ const name='HEARTY – Test Collection';
+ let page=1,product;
+ do{
+ const data=await request('/products/search?page_number='+page+'&page_size=50');
+ if(!Array.isArray(data.items))throw Error('Unexpected product list');
+ product=data.items.find(p=>p.name===name);
+ if(product||!data.pagination?.next_page)break;
+ page=data.pagination.next_page;
+ if(!Number.isInteger(page)||page>100)throw Error('Unexpected pagination');
+ }while(true);
+ if(!product && env.CREEM_TEST_SETUP==='true')product=await request('/products',{name,description:'Sandbox test of HEARTY digital book collection',price:999,currency:'USD',billing_type:'onetime',tax_category:'ebooks'});
+ if(!product){console.log('Creem test API: authenticated; setup disabled');return;}
+ if(product.mode!=='test'||product.price!==999||product.currency!=='USD'||product.billing_type!=='onetime'||!/^prod_[A-Za-z0-9]+$/.test(product.id))throw Error('Unexpected test product configuration');
+ console.log('Creem test API: sandbox product ready '+product.id);
+ }catch(e){console.log('Creem test API: setup failed '+String(e.message).replace(/[^a-zA-Z0-9 /_-]/g,''));}
 }
 void checkCreemTest();
 http.createServer(async(req,res)=>{
