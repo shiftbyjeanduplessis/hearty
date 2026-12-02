@@ -37,7 +37,7 @@
  }catch{s.textContent='We could not complete your request. Please try again.';b.disabled=false;}
  });
  }
- if(popup && !sessionStorage.getItem('hearty-popup') && location.hash!=='#free') setTimeout(()=>{if(!form.matches(':focus-within')){popup.showModal();sessionStorage.setItem('hearty-popup','1')}},5000);
+ // No automatic modal: visitors can use the inline free cookbook form via #free.
  form.addEventListener('submit',async e=>{
  e.preventDefault();button.disabled=true;status.textContent='Preparing your book…';
  try{
