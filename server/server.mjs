@@ -1,4 +1,5 @@
 import http from 'node:http';
+import {ownerAnalytics} from './owner-analytics.mjs';
 const env=process.env;
 const origins=new Set(['https://hearty.health','https://www.hearty.health']);
 const ready=()=>Boolean(env.BREVO_API_KEY && Number(env.BREVO_DOWNLOAD_LIST_ID)>0 && Number(env.BREVO_MARKETING_LIST_ID)>0 && env.BREVO_DOWNLOAD_LIST_ID!==env.BREVO_MARKETING_LIST_ID && env.FREE_BOOK_URL && env.LEADS_ENABLED==='true');
@@ -38,6 +39,7 @@ async function checkCreemTest(){
 }
 void checkCreemTest();
 http.createServer(async(req,res)=>{
+ if(await ownerAnalytics(req,res))return;
  const origin=req.headers.origin;
  res.setHeader('Cache-Control','no-store');
  res.setHeader('Content-Type','application/json');
