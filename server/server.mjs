@@ -28,6 +28,12 @@ async function checkCreemTest(){
  if(!product){console.log('Creem test API: authenticated; setup disabled');return;}
  if(product.mode!=='test'||product.price!==999||product.currency!=='USD'||product.billing_type!=='onetime'||!/^prod_[A-Za-z0-9]+$/.test(product.id))throw Error('Unexpected test product configuration');
  console.log('Creem test API: sandbox product ready '+product.id);
+ if(env.CREEM_TEST_CHECKOUT==='true'){
+ const checkout=await request('/checkouts',{product_id:product.id,request_id:'hearty-delivery-test-'+Date.now()});
+ const url=new URL(checkout.checkout_url);
+ if(checkout.mode!=='test'||url.protocol!=='https:'||!['checkout.creem.io','test-checkout.creem.io'].includes(url.hostname))throw Error('Unexpected sandbox checkout');
+ console.log('Creem sandbox checkout: '+url.href);
+ }
  }catch(e){console.log('Creem test API: setup failed '+String(e.message).replace(/[^a-zA-Z0-9 /_-]/g,''));}
 }
 void checkCreemTest();
