@@ -31,7 +31,7 @@ async function checkCreemTest(){
  if(env.CREEM_TEST_CHECKOUT==='true'){
  const checkout=await request('/checkouts',{product_id:product.id,request_id:'hearty-delivery-test-'+Date.now()});
  const url=new URL(checkout.checkout_url);
- if(checkout.mode!=='test'||url.protocol!=='https:'||!['checkout.creem.io','test-checkout.creem.io'].includes(url.hostname))throw Error('Unexpected sandbox checkout');
+ if(!['test','sandbox'].includes(checkout.mode)||url.protocol!=='https:'||!['checkout.creem.io','test-checkout.creem.io','creem.io','www.creem.io'].includes(url.hostname)||url.username||url.password||url.port){console.log('Creem sandbox validation: mode='+String(checkout.mode).replace(/[^a-z]/gi,'')+' host='+url.hostname);throw Error('Unexpected sandbox checkout');}
  console.log('Creem sandbox checkout: '+url.href);
  }
  }catch(e){console.log('Creem test API: setup failed '+String(e.message).replace(/[^a-zA-Z0-9 /_-]/g,''));}
