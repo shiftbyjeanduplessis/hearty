@@ -5,6 +5,17 @@ const ready=()=>Boolean(env.BREVO_API_KEY && Number(env.BREVO_DOWNLOAD_LIST_ID)>
 const limits=new Map(), pending=new Set();
 function limited(key,max,ms){const now=Date.now();if(limits.size>10000)for(const [k,v] of limits)if(v.until<now)limits.delete(k);if(limits.size>10000&&!limits.has(key))return true;let v=limits.get(key);if(!v||v.until<now){v={count:0,until:now+ms};limits.set(key,v)}return ++v.count>max}
 async function brevo(path,method,body){const r=await fetch('https://api.brevo.com/v3'+path,{method,headers:{'api-key':env.BREVO_API_KEY,'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(12000)});if(!r.ok)throw new Error('Brevo HTTP '+r.status);return r.status===204?null:r.json()}
+// Read-only sandbox authentication probe; never logs keys or product data.
+async function checkCreemTest(){
+ if(!env.CREEM_TEST_API_KEY){console.log('Creem test API: key missing');return;}
+ try{
+ const response=await fetch('https://test-api.creem.io/v1/products/search?page_number=1&page_size=10',{headers:{'x-api-key':env.CREEM_TEST_API_KEY},signal:AbortSignal.timeout(15000)});
+ if(!response.ok){console.log('Creem test API: HTTP '+response.status);return;}
+ const data=await response.json();
+ console.log('Creem test API: authenticated; sandbox product count='+ (Number.isInteger(data.pagination?.total_records)?data.pagination.total_records:(Array.isArray(data.items)?data.items.length:'unknown')));
+ }catch{console.log('Creem test API: network or response error');}
+}
+void checkCreemTest();
 http.createServer(async(req,res)=>{
  const origin=req.headers.origin;
  res.setHeader('Cache-Control','no-store');
