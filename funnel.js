@@ -1,8 +1,8 @@
-(() => {
+(async () => {
  const form=document.querySelector('#hearty-lead'), popup=document.querySelector('#free-popup');
  if(!form) return;
- const endpoint=window.HEARTY_LEAD_ENDPOINT;
- if(!endpoint) return;
+ const endpoint='https://hearty-api.onrender.com/subscribe';
+ try { const health=await fetch('https://hearty-api.onrender.com/health',{cache:'no-store'}); if(!health.ok || !(await health.json()).leadEnabled) return; } catch { return; }
  const button=form.querySelector('button'), status=document.querySelector('#lead-status');
  button.disabled=false;button.style.opacity='1';button.textContent='Send me the free book';status.textContent='';
  if(popup && !sessionStorage.getItem('hearty-popup') && location.hash!=='#free') setTimeout(()=>{if(!form.matches(':focus-within')){popup.showModal();sessionStorage.setItem('hearty-popup','1')}},5000);
