@@ -8,8 +8,19 @@
  const form=document.querySelector('#hearty-lead'), popup=document.querySelector('#free-popup');
  if(!form) return;
  const endpoint='https://hearty-api.onrender.com/subscribe';
- try { const health=await fetch('https://hearty-api.onrender.com/health',{cache:'no-store'}); if(!health.ok || !(await health.json()).leadEnabled) return; } catch { return; }
  const button=form.querySelector('button'), status=document.querySelector('#lead-status');
+ const readiness=new AbortController();
+ const readinessTimeout=setTimeout(()=>readiness.abort(),30_000);
+ try {
+  const health=await fetch('https://hearty-api.onrender.com/health',{cache:'no-store',signal:readiness.signal});
+  if(!health.ok || !(await health.json()).leadEnabled) throw new Error('Cookbook form unavailable');
+ } catch {
+  button.textContent='Couldn’t load the form';
+  status.textContent='Refresh the page to try again.';
+  return;
+ } finally {
+  clearTimeout(readinessTimeout);
+ }
  button.disabled=false;button.style.opacity='1';button.textContent='Send me the free book';status.textContent='';
  if(popup){
  const popupForm=form.cloneNode(true);
