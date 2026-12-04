@@ -21,27 +21,27 @@
  } finally {
   clearTimeout(readinessTimeout);
  }
- button.disabled=false;button.style.opacity='1';button.textContent='Send me the free book';status.textContent='';
+ button.disabled=false;button.style.opacity='1';button.textContent='Get my free cookbook';status.textContent='';
  if(popup){
  const popupForm=form.cloneNode(true);
  popupForm.id='hearty-popup-form';
  popupForm.querySelector('label[for="lead-email"]').htmlFor='popup-email';
  popupForm.querySelector('#lead-email').id='popup-email';
  popupForm.querySelector('#lead-status').id='popup-status';
- popupForm.querySelector('button').textContent='Get my free recipe book';
+ popupForm.querySelector('button').textContent='Get my free cookbook';
  popup.querySelector('a.cta')?.replaceWith(popupForm);
  popupForm.addEventListener('submit',async e=>{
  e.preventDefault();
  const b=popupForm.querySelector('button'), s=popupForm.querySelector('[role="status"]');
- b.disabled=true;s.textContent='Preparing your book…';
+ b.disabled=true;s.textContent='Getting your cookbook ready and emailing your link…';
  try{
  const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:popupForm.elements.email.value,marketing:popupForm.elements.marketing.checked})});
  const data=await response.json();
  if(!response.ok || !data.downloadUrl) throw Error();
  const url=new URL(data.downloadUrl);if(url.protocol!=='https:' || url.hostname!=='drive.google.com')throw Error();
  const section=document.createElement('div');
- const heading=document.createElement('h3');heading.textContent='Your free book is ready!';section.append(heading);
- const link=document.createElement('a');link.className='cta';link.href=url.href;link.textContent='Download The Everyday Kitchen';section.append(link);
+ const heading=document.createElement('h3');heading.textContent='Your free cookbook is ready!';section.append(heading);const confirmation=document.createElement('p');confirmation.textContent='We’ve emailed your cookbook link. You can also open the book right here — no need to wait for the email.';section.append(confirmation);
+ const link=document.createElement('a');link.className='cta';link.href=url.href;link.textContent='Open my free cookbook now';section.append(link);
  const offer=document.createElement('p');offer.textContent='Enjoy your free book! Discover all three HEARTY guides for $9.99 USD.';section.append(offer);
  const sales=document.createElement('a');sales.href='#collection';sales.textContent='Explore the collection';sales.addEventListener('click',()=>popup.close());section.append(sales);
  popupForm.replaceWith(section);form.replaceWith(section.cloneNode(true));
@@ -50,14 +50,14 @@
  }
  // No automatic modal: visitors can use the inline free cookbook form via #free.
  form.addEventListener('submit',async e=>{
- e.preventDefault();button.disabled=true;status.textContent='Preparing your book…';
+ e.preventDefault();button.disabled=true;status.textContent='Getting your cookbook ready and emailing your link…';
  try{
  const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:form.email.value,marketing:form.marketing.checked})});
  const data=await response.json();
  if(!response.ok || !data.downloadUrl) throw Error();
  const url=new URL(data.downloadUrl);if(url.protocol!=='https:' || url.hostname!=='drive.google.com')throw Error();
- const section=document.createElement('div');const heading=document.createElement('h3');heading.textContent='Your free book is ready!';section.append(heading);
- const link=document.createElement('a');link.className='cta';link.href=url.href;link.textContent='Download The Everyday Kitchen';section.append(link);
+ const section=document.createElement('div');const heading=document.createElement('h3');heading.textContent='Your free cookbook is ready!';section.append(heading);const confirmation=document.createElement('p');confirmation.textContent='We’ve emailed your cookbook link. You can also open the book right here — no need to wait for the email.';section.append(confirmation);
+ const link=document.createElement('a');link.className='cta';link.href=url.href;link.textContent='Open my free cookbook now';section.append(link);
  const offer=document.createElement('p');offer.textContent='Want more? Explore all three HEARTY guides for $9.99 USD.';section.append(offer);
  const sales=document.createElement('a');sales.href='#collection';sales.textContent='Explore the collection';section.append(sales);form.replaceWith(section);
  }catch{status.textContent='We could not complete your request. Please try again.';button.disabled=false;}
