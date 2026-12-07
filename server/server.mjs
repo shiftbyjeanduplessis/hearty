@@ -57,7 +57,7 @@ http.createServer(async(req,res)=>{
  try{
  for await(const chunk of req){raw+=chunk;if(raw.length>256)return send(413,{error:'Request too large'});}
  const data=JSON.parse(raw);
- if(!data||Object.keys(data).length!==1||!['page_view','checkout_click'].includes(data.event))return send(400,{error:'Invalid event'});
+ if(!data||Object.keys(data).length!==1||!['page_view','checkout_click','books_page_view','plan_page_view','plan_checkout_click','books_checkout_from_books','books_checkout_from_plan','plan_checkout_from_books','plan_checkout_from_plan'].includes(data.event))return send(400,{error:'Invalid event'});
  if(limited('analytics:'+String(req.socket.remoteAddress||'unknown'),240,60000))return send(429,{error:'Try again later'});
  console.log('HEARTY_METRIC '+data.event);
  return send(200,{ok:true});
