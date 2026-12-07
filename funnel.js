@@ -2,7 +2,9 @@
 (() => {
  const track=event=>{try{void fetch('https://hearty-api.onrender.com/analytics',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({event}),keepalive:true,credentials:'omit'}).catch(()=>{});}catch{}};
  track('page_view');
- document.addEventListener('click',e=>{const link=e.target instanceof Element?e.target.closest('a[href]'):null;if(link&&link.href==='https://www.creem.io/payment/prod_79hwN96cATNOoxcWwlbhgT')track('checkout_click');},true);
+ const bookPage=/^\/books(?:\/|$)/.test(location.pathname);
+ track(bookPage?'books_page_view':'plan_page_view');
+ document.addEventListener('click',e=>{const link=e.target instanceof Element?e.target.closest('a[href]'):null;if(!link)return;if(link.href==='https://www.creem.io/payment/prod_79hwN96cATNOoxcWwlbhgT'){track('checkout_click');track(bookPage?'books_checkout_from_books':'books_checkout_from_plan');}else if(link.href==='https://www.creem.io/payment/prod_3sPK4WULSA2JevZ4zieJNh'){track('plan_checkout_click');track(bookPage?'plan_checkout_from_books':'plan_checkout_from_plan');}},true);
 })();
 (async () => {
  const form=document.querySelector('#hearty-lead'), popup=document.querySelector('#free-popup');
