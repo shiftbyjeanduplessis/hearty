@@ -58,7 +58,7 @@ export function verifyPlanEvent(raw,signature,secret,now=Date.now()){
  if((p||op)!==PLAN_PRODUCT_ID||(p&&op&&p!==op))return {status:200};
  if(c.status!=='completed'||c.order?.status!=='paid')return {status:200};
  const order=c.order?.id,email=typeof c.customer?.email==='string'?c.customer.email.trim().toLowerCase():'';
- if(typeof order!=='string'||!/^ord_[A-Za-z0-9]{1,100}$/.test(order)||!/^\S+@[^\s@]+\.[^\s@]+$/.test(email)||email.length>254)return {status:422};
+ if(typeof order!=='string'||!/^ord_[A-Za-z0-9]{1,100}$/.test(order)||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||email.length>254)return {status:422};
  const created=Date.parse(c.order.created_at);
  // Older manual replays require owner reconciliation rather than silently sending again.
  if(!Number.isFinite(created)||now-created>7*DAY||created>now+300000)return {status:422};
@@ -72,6 +72,10 @@ export function planMessage(order,email){
  const textContent='Thank you for your purchase and welcome to HEARTY!\n\nYour next step is to complete your personalised eating plan questionnaire: '+PLAN_FORM+'\n\nUse the same email address you used at checkout. Your plan will be personally reviewed by Jean and emailed within 24 hours of completing your questionnaire. Your three HEARTY books are available through your Creem purchase confirmation.\n\nJean du Plessis | Precision Nutrition Coach | HEARTY\nQuestions: jean@hearty.health';
  const htmlContent='<!doctype html><html><body style="font-family:Arial,sans-serif;color:#38282e;line-height:1.6"><h1 style="font-family:Georgia,serif;color:#6a273f">Welcome to HEARTY</h1><p>Thank you for your purchase. We’re excited to create an eating plan specifically for you.</p><p><strong>Your next step is to complete your personalised eating plan questionnaire.</strong></p><p><a href="'+PLAN_FORM+'" style="display:inline-block;padding:12px 18px;background:#6a273f;color:white;text-decoration:none;border-radius:5px">Complete your questionnaire</a></p><p>Or open <a href="'+PLAN_FORM+'">'+PLAN_FORM+'</a>.</p><p>Use the same email address you used at checkout. Your plan will be personally reviewed by Jean and emailed within 24 hours of completing your questionnaire.</p><p>Your three HEARTY books are available through your Creem purchase confirmation.</p><p>Jean du Plessis<br>Precision Nutrition Coach<br>HEARTY</p><p>Questions? <a href="mailto:jean@hearty.health">jean@hearty.health</a></p></body></html>';
  return {tag,body:{sender:{email:'jean@hearty.health',name:'HEARTY'},replyTo:{email:'jean@hearty.health'},to:[{email}],subject,textContent,htmlContent,tags:[tag],headers:{idempotencyKey:uuid}}};
+}
+function hasPlanTag(value,tag){
+ if(value===tag)return true;
+ try{const parsed=typeof value==='string'?JSON.parse(value):value;return Array.isArray(parsed)&&parsed.includes(tag);}catch{return false;}
 }
 export async function planWebhook(req,res,{env,brevo}){
  const send=(status,body)=>{res.writeHead(status,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify(body));return true;};
@@ -92,8 +96,9 @@ export async function planWebhook(req,res,{env,brevo}){
    const {tag,body}=planMessage(order,result.email);
    // Brevo logs supplement its short-lived idempotency key after server restarts.
    const report=await brevo('/smtp/statistics/events?days=8&limit=10&tags='+encodeURIComponent(JSON.stringify([tag]))+'&email='+encodeURIComponent(result.email),'GET');
-   if(!Array.isArray(report?.events))throw Error('Unexpected Brevo event report');
-   if(report.events.some(e=>e.messageId&&['requests','request','sent','delivered','opened','clicks','clicked','deferred','softBounce','hardBounce','blocked','invalid','error'].includes(e.event))){
+   if(!report||typeof report!=='object'||Array.isArray(report)|| (report.events!==undefined&&!Array.isArray(report.events)))throw Error('Unexpected Brevo event report');
+   const events=report.events??[];
+   if(events.some(e=>e?.messageId&&hasPlanTag(e.tag,tag)&&String(e.email||'').toLowerCase()===result.email)){
     planSent.set(order,Date.now());return send(200,{ok:true,duplicate:true});
    }
    await brevo('/smtp/email','POST',body);
