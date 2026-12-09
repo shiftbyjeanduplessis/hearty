@@ -73,7 +73,7 @@ http.createServer(async(req,res)=>{
  res.setHeader('Cache-Control','no-store');
  res.setHeader('Content-Type','application/json');
  res.setHeader('Vary','Origin');
- const hubRequest=req.url==='/hub-subscribe';const allowed=origins.has(origin)||(hubRequest&&origin===hubOrigin);
+ const hubRequest=req.url==='/hub-subscribe';const allowed=origins.has(origin)||((hubRequest||req.url==='/analytics')&&origin===hubOrigin);
  if(allowed)res.setHeader('Access-Control-Allow-Origin',origin);
  const send=(status,data)=>{res.writeHead(status);res.end(JSON.stringify(data))};
  if(req.method==='GET'&&req.url==='/health')return send(200,{ok:true,leadEnabled:ready()});
