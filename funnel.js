@@ -1,7 +1,8 @@
 // First-party event counts only; no browser identifiers or contact fields.
 (() => {
  const track=event=>{try{void fetch('https://hearty-api.onrender.com/analytics',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({event}),keepalive:true,credentials:'omit'}).catch(()=>{});}catch{}};
- track('page_view');
+ const qs=new URLSearchParams(location.search);let source=qs.get('source')==='hub'?'hub':null;const tag=(qs.get('utm_source')||'').toLowerCase();if(!source){if(['facebook','fb','facebook_group'].includes(tag))source='facebook';else if(['brevo','email','newsletter'].includes(tag))source='email';}if(!source){try{const ref=new URL(document.referrer);if(ref.hostname==='facebook.com'||ref.hostname.endsWith('.facebook.com')||ref.hostname==='fb.com')source='facebook';else if(ref.origin===location.origin&&ref.pathname.startsWith('/hub/'))source='hub';}catch{}}if(!source){try{const saved=sessionStorage.getItem('hearty_source');if(['facebook','email','hub','other'].includes(saved))source=saved;}catch{}}source=source||'other';try{sessionStorage.setItem('hearty_source',source);}catch{}
+ track('page_view');track('source_'+source);
  const bookPage=/^\/books(?:\/|$)/.test(location.pathname);
  const fromHub=new URLSearchParams(location.search).get('source')==='hub';
  track(bookPage?'books_page_view':'plan_page_view');
