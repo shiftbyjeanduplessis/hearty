@@ -5,7 +5,7 @@
  track('page_view');track('source_'+source);
  const bookPage=location.pathname==='/'||location.pathname==='/index.html'||/^\/books(?:\/|$)/.test(location.pathname);
  const fromHub=new URLSearchParams(location.search).get('source')==='hub';
- track(bookPage?'books_page_view':'plan_page_view');
+ if(bookPage)track('books_page_view');else if(/^\/meal-plan(?:\/|$)/.test(location.pathname))track('plan_page_view');
  document.addEventListener('click',e=>{const link=e.target instanceof Element?e.target.closest('a[href]'):null;if(!link)return;if(link.href==='https://www.creem.io/payment/prod_79hwN96cATNOoxcWwlbhgT'){track('checkout_click');if(fromHub)track('hub_books_checkout_click');track(bookPage?'books_checkout_from_books':'books_checkout_from_plan');}else if(link.href==='https://www.creem.io/payment/prod_3sPK4WULSA2JevZ4zieJNh'){track('plan_checkout_click');if(fromHub)track('hub_plan_checkout_click');track(bookPage?'plan_checkout_from_books':'plan_checkout_from_plan');}},true);
 })();
 (async () => {
