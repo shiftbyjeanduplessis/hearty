@@ -46,7 +46,7 @@
  const section=document.createElement('div');
  const heading=document.createElement('h3');heading.textContent='Your free cookbook is ready!';section.append(heading);const confirmation=document.createElement('p');confirmation.textContent='We’ve emailed your cookbook link. You can also open the book right here — no need to wait for the email.';section.append(confirmation);
  const link=document.createElement('a');link.className='cta';link.href=url.href;link.textContent='Open my free cookbook now';section.append(link);
- const offer=document.createElement('p');offer.textContent='Enjoy your free book! Discover all three HEARTY guides for $9.99 USD.';section.append(offer);
+ const offer=document.createElement('p');offer.textContent='Enjoy your free book! Discover all three HEARTY guides for $4.99 USD.';section.append(offer);
  const sales=document.createElement('a');sales.href='/books/';sales.textContent='Explore the collection';sales.addEventListener('click',()=>popup.close());section.append(sales);
  popupForm.replaceWith(section);form.replaceWith(section.cloneNode(true));
  }catch{s.textContent='We could not complete your request. Please try again.';b.disabled=false;}
@@ -62,7 +62,7 @@
  const url=new URL(data.downloadUrl);if(url.protocol!=='https:' || url.hostname!=='drive.google.com')throw Error();
  const section=document.createElement('div');const heading=document.createElement('h3');heading.textContent='Your free cookbook is ready!';section.append(heading);const confirmation=document.createElement('p');confirmation.textContent='We’ve emailed your cookbook link. You can also open the book right here — no need to wait for the email.';section.append(confirmation);
  const link=document.createElement('a');link.className='cta';link.href=url.href;link.textContent='Open my free cookbook now';section.append(link);
- const offer=document.createElement('p');offer.textContent='Want more? Explore all three HEARTY guides for $9.99 USD.';section.append(offer);
+ const offer=document.createElement('p');offer.textContent='Want more? Explore all three HEARTY guides for $4.99 USD.';section.append(offer);
  const sales=document.createElement('a');sales.href='/books/';sales.textContent='Explore the collection';section.append(sales);form.replaceWith(section);
  }catch{status.textContent='We could not complete your request. Please try again.';button.disabled=false;}
  });
