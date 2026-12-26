@@ -1,6 +1,6 @@
 // First-party event counts only; no browser identifiers or contact fields.
 (() => {
- const track=event=>{try{void fetch('https://hearty-api.onrender.com/analytics',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({event}),keepalive:true,credentials:'omit'}).catch(()=>{});}catch{}};
+ const track=event=>{try{void fetch('https://kk-ebikes-api.onrender.com/hearty/analytics',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({event}),keepalive:true,credentials:'omit'}).catch(()=>{});}catch{}};
  const qs=new URLSearchParams(location.search);let source=qs.get('source')==='hub'?'hub':null;const tag=(qs.get('utm_source')||'').toLowerCase();if(!source){if(['facebook','fb','facebook_group'].includes(tag))source='facebook';else if(['brevo','email','newsletter'].includes(tag))source='email';}if(!source){try{const ref=new URL(document.referrer);if(ref.hostname==='facebook.com'||ref.hostname.endsWith('.facebook.com')||ref.hostname==='fb.com')source='facebook';else if(ref.origin===location.origin&&ref.pathname.startsWith('/hub/'))source='hub';}catch{}}if(!source){try{const saved=sessionStorage.getItem('hearty_source');if(['facebook','email','hub','other'].includes(saved))source=saved;}catch{}}source=source||'other';try{sessionStorage.setItem('hearty_source',source);}catch{}
  track('page_view');track('source_'+source);
  const bookPage=location.pathname==='/'||location.pathname==='/index.html'||/^\/books(?:\/|$)/.test(location.pathname);
@@ -11,12 +11,12 @@
 (async () => {
  const form=document.querySelector('#hearty-lead'), popup=document.querySelector('#free-popup');
  if(!form) return;
- const endpoint='https://hearty-api.onrender.com/subscribe';
+ const endpoint='https://kk-ebikes-api.onrender.com/hearty/subscribe';
  const button=form.querySelector('button'), status=document.querySelector('#lead-status');
  const readiness=new AbortController();
  const readinessTimeout=setTimeout(()=>readiness.abort(),30_000);
  try {
-  const health=await fetch('https://hearty-api.onrender.com/health',{cache:'no-store',signal:readiness.signal});
+  const health=await fetch('https://kk-ebikes-api.onrender.com/hearty/health',{cache:'no-store',signal:readiness.signal});
   if(!health.ok || !(await health.json()).leadEnabled) throw new Error('Cookbook form unavailable');
  } catch {
   button.textContent='Couldn’t load the form';
