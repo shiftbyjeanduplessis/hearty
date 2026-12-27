@@ -4,8 +4,8 @@
  const qs=new URLSearchParams(location.search);let source=qs.get('source')==='hub'?'hub':null;const tag=(qs.get('utm_source')||'').toLowerCase();if(!source){if(['facebook','fb','facebook_group'].includes(tag))source='facebook';else if(['brevo','email','newsletter'].includes(tag))source='email';}if(!source){try{const ref=new URL(document.referrer);if(ref.hostname==='facebook.com'||ref.hostname.endsWith('.facebook.com')||ref.hostname==='fb.com')source='facebook';else if(ref.origin===location.origin&&ref.pathname.startsWith('/hub/'))source='hub';}catch{}}if(!source){try{const saved=sessionStorage.getItem('hearty_source');if(['facebook','email','hub','other'].includes(saved))source=saved;}catch{}}source=source||'other';try{sessionStorage.setItem('hearty_source',source);}catch{}
  track('page_view');track('source_'+source);
  const bookPage=location.pathname==='/'||location.pathname==='/index.html'||/^\/books(?:\/|$)/.test(location.pathname);
- const fromHub=new URLSearchParams(location.search).get('source')==='hub';
- if(bookPage)track('books_page_view');else if(/^\/meal-plan(?:\/|$)/.test(location.pathname))track('plan_page_view');
+ const fromHub=source==='hub';
+ if(bookPage)track('books_page_view');else if(/^\/meal-plan(?:\.html)?(?:\/|$)/.test(location.pathname))track('plan_page_view');
  document.addEventListener('click',e=>{const link=e.target instanceof Element?e.target.closest('a[href]'):null;if(!link)return;if(link.href==='https://www.creem.io/payment/prod_79hwN96cATNOoxcWwlbhgT'){track('checkout_click');if(fromHub)track('hub_books_checkout_click');track(bookPage?'books_checkout_from_books':'books_checkout_from_plan');}else if(link.href==='https://www.creem.io/payment/prod_3sPK4WULSA2JevZ4zieJNh'){track('plan_checkout_click');if(fromHub)track('hub_plan_checkout_click');track(bookPage?'plan_checkout_from_books':'plan_checkout_from_plan');}},true);
 })();
 (async () => {
@@ -46,7 +46,7 @@
  const section=document.createElement('div');
  const heading=document.createElement('h3');heading.textContent='Your free cookbook is ready!';section.append(heading);const confirmation=document.createElement('p');confirmation.textContent='We’ve emailed your cookbook link. You can also open the book right here — no need to wait for the email.';section.append(confirmation);
  const link=document.createElement('a');link.className='cta';link.href=url.href;link.textContent='Open my free cookbook now';section.append(link);
- const offer=document.createElement('p');offer.textContent='Enjoy your free book! Discover all three HEARTY guides for $4.99 USD.';section.append(offer);
+ const offer=document.createElement('p');offer.textContent='Enjoy your free book! Discover all three HEARTY guides for $9.99 USD.';section.append(offer);
  const sales=document.createElement('a');sales.href='/books/';sales.textContent='Explore the collection';sales.addEventListener('click',()=>popup.close());section.append(sales);
  popupForm.replaceWith(section);form.replaceWith(section.cloneNode(true));
  }catch{s.textContent='We could not complete your request. Please try again.';b.disabled=false;}
@@ -62,7 +62,7 @@
  const url=new URL(data.downloadUrl);if(url.protocol!=='https:' || url.hostname!=='drive.google.com')throw Error();
  const section=document.createElement('div');const heading=document.createElement('h3');heading.textContent='Your free cookbook is ready!';section.append(heading);const confirmation=document.createElement('p');confirmation.textContent='We’ve emailed your cookbook link. You can also open the book right here — no need to wait for the email.';section.append(confirmation);
  const link=document.createElement('a');link.className='cta';link.href=url.href;link.textContent='Open my free cookbook now';section.append(link);
- const offer=document.createElement('p');offer.textContent='Want more? Explore all three HEARTY guides for $4.99 USD.';section.append(offer);
+ const offer=document.createElement('p');offer.textContent='Want more? Explore all three HEARTY guides for $9.99 USD.';section.append(offer);
  const sales=document.createElement('a');sales.href='/books/';sales.textContent='Explore the collection';section.append(sales);form.replaceWith(section);
  }catch{status.textContent='We could not complete your request. Please try again.';button.disabled=false;}
  });
